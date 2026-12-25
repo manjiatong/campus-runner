@@ -117,18 +117,19 @@ export function runAutomations() {
   const rows = db.prepare(`SELECT * FROM orders WHERE status = 'delivered' AND delivered_at IS NOT NULL`).all();
   for (const o of rows) {
     const age = new Date(now).getTime() - new Date(o.delivered_at).getTime();
-    // 超过 disputeHours 仍没人确认 → 进入争议，由管理员介入
-    if (disputeHours > 0 && age >= disputeHours * 3600000) {
-      db.prepare(`UPDATE orders SET status = 'disputed' WHERE id = ?`).run(o.id);
-      notify(o.creator_id, '订单进入争议', `订单 #${o.id} 送达后超时未确认，已进入争议`, `/orders/${o.id}`);
-      if (o.runner_id) notify(o.runner_id, '订单进入争议', `订单 #${o.id} 送达后超时未确认，已进入争议`, `/orders/${o.id}`);
-      continue;
-    }
+    // 自动确认先于争议生效：只要配置了自动确认，超时即完成（保护跑腿）；
+    // 只有自动确认关闭（0）时，才由 disputeHours 把订单送进争议。
     if (autoHours > 0 && age >= autoHours * 3600000) {
       db.prepare(`UPDATE orders SET status = 'confirmed', confirmed_at = ? WHERE id = ?`).run(now, o.id);
       db.prepare('UPDATE users SET completed_count = completed_count + 1 WHERE id IN (?, ?)').run(o.creator_id, o.runner_id || 0);
       notify(o.creator_id, '订单已自动确认', `订单 #${o.id} 超时未确认，已自动完成`, `/orders/${o.id}`);
       if (o.runner_id) notify(o.runner_id, '订单已自动确认', `订单 #${o.id} 已自动完成`, `/orders/${o.id}`);
+      continue;
+    }
+    if (autoHours === 0 && disputeHours > 0 && age >= disputeHours * 3600000) {
+      db.prepare(`UPDATE orders SET status = 'disputed' WHERE id = ?`).run(o.id);
+      notify(o.creator_id, '订单进入争议', `订单 #${o.id} 送达后超时未确认，已进入争议`, `/orders/${o.id}`);
+      if (o.runner_id) notify(o.runner_id, '订单进入争议', `订单 #${o.id} 送达后超时未确认，已进入争议`, `/orders/${o.id}`);
     }
   }
 }
