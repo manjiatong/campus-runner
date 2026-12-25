@@ -39,9 +39,9 @@ export function userFromRequest(req) {
 }
 
 export function requireUser(req, res, next) {
+  // 被封禁的账号：旧会话立即失效（返回 401，和“未登录”一致，让前端回到登录页）
   const user = userFromRequest(req);
-  if (!user) return res.status(401).json({ error: '未登录' });
-  if (user.banned) return res.status(403).json({ error: '账号已被封禁' });
+  if (!user || user.banned) return res.status(401).json({ error: user ? '账号已被封禁' : '未登录' });
   req.user = user;
   next();
 }

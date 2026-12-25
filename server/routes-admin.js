@@ -51,6 +51,12 @@ adminRouter.post('/complaints/:id/resolve', requireAdmin, (req, res) => {
   const now = nowISO();
   db.prepare('UPDATE complaints SET status = ?, note = ?, resolved_at = ? WHERE id = ?')
     .run(verdict, String(note || '').slice(0, 300), now, c.id);
+  // 投诉裁决即订单结案：争议中的订单进入对应终态
+  const order = getOrder(c.order_id);
+  if (order && order.status === 'disputed') {
+    if (verdict === 'upheld') db.prepare(`UPDATE orders SET status = 'confirmed', confirmed_at = ? WHERE id = ?`).run(now, order.id);
+    else db.prepare(`UPDATE orders SET status = 'cancelled', cancelled_at = ? WHERE id = ?`).run(now, order.id);
+  }
 
   let banned = false;
   if (verdict === 'upheld') {

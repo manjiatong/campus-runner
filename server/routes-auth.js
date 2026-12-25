@@ -91,7 +91,8 @@ authRouter.post('/auth/logout', (req, res) => {
 
 authRouter.get('/me', (req, res) => {
   const user = userFromRequest(req);
-  if (!user) return res.status(401).json({ error: '未登录' });
+  // 被封禁后旧会话立即失效（PRD：封禁后 401）
+  if (!user || user.banned) return res.status(401).json({ error: user ? '账号已被封禁' : '未登录' });
   const school = schoolById(user.school_id);
   const unread = db.prepare('SELECT COUNT(*) AS c FROM notifications WHERE user_id = ? AND read_at IS NULL').get(user.id).c;
   res.json({ user: publicUser(user), school: school ? { id: school.id, name: school.name } : null, unread });
