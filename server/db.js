@@ -59,6 +59,14 @@ export function initSchema() {
       cancelled_at TEXT
     );
 
+    CREATE TABLE IF NOT EXISTS messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_id INTEGER NOT NULL,
+      sender_id INTEGER NOT NULL,
+      body TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS notifications (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
@@ -72,6 +80,7 @@ export function initSchema() {
     CREATE INDEX IF NOT EXISTS idx_orders_school ON orders(school_id, status);
     CREATE INDEX IF NOT EXISTS idx_orders_creator ON orders(creator_id);
     CREATE INDEX IF NOT EXISTS idx_orders_runner ON orders(runner_id);
+    CREATE INDEX IF NOT EXISTS idx_messages_order ON messages(order_id);
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, read_at);
     CREATE INDEX IF NOT EXISTS idx_codes_email ON email_codes(email);
   `);

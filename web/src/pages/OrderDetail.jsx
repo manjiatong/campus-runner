@@ -3,18 +3,23 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { get, post } from '../api.js';
 import { useApp } from '../App.jsx';
 
+const QUICK_PHRASES = ['我接了', '到了', '放门口了', '取到了'];
+
 export default function OrderDetail() {
   const { id } = useParams();
   const nav = useNavigate();
   const { refreshMe } = useApp();
   const [order, setOrder] = useState(null);
+  const [messages, setMessages] = useState([]);
   const [err, setErr] = useState('');
+  const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const d = await get(`/orders/${id}`);
       setOrder(d.order);
+      setMessages(d.messages || []);
     } catch (e) { setErr(e.message); }
   }, [id]);
 
@@ -29,12 +34,25 @@ export default function OrderDetail() {
     } catch (e) { setErr(e.message); }
     finally { setBusy(false); }
   }
+  async function sendMessage(e) {
+    e.preventDefault();
+    if (!msg.trim()) return;
+    setBusy(true);
+    try {
+      await post(`/messages/${id}`, { body: msg });
+      setMsg('');
+      await load();
+    } catch (e2) { setErr(e2.message); }
+    finally { setBusy(false); }
+  }
+
 
   if (!order) return <div className="page center muted">{err || '加载中…'}</div>;
 
   const role = order.myRole;
   const s = order.status;
   const isParty = order.isParty;
+  const ended = ['confirmed', 'cancelled'].includes(s);
 
   return (
     <div className="page">
@@ -79,6 +97,34 @@ export default function OrderDetail() {
 
       {role === 'creator' && ['open', 'accepted'].includes(s) && (
         <button className="btn ghost block" disabled={busy} onClick={() => act('cancel')}>取消订单</button>
+      )}
+
+      {isParty && (
+        <>
+          <h3 className="section-title">站内信</h3>
+          <div className="chat">
+            {messages.length === 0 && <div className="muted small">还没有消息</div>}
+            {messages.map((m) => (
+              <div key={m.id} className="bubble">
+                <div className="bubble-name">{m.sender_name}</div>
+                <div>{m.body}</div>
+              </div>
+            ))}
+          </div>
+          {!ended && (
+            <>
+              <div className="chips">
+                {QUICK_PHRASES.map((p) => (
+                  <button key={p} type="button" className="chip" onClick={() => setMsg(p)}>{p}</button>
+                ))}
+              </div>
+              <form className="chat-input" onSubmit={sendMessage}>
+                <input placeholder="发消息…" value={msg} onChange={(e) => setMsg(e.target.value)} />
+                <button className="btn primary sm" disabled={busy || !msg.trim()}>发送</button>
+              </form>
+            </>
+          )}
+        </>
       )}
 
       {err && <div className="error">{err}</div>}
