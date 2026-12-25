@@ -1,5 +1,6 @@
 import express from 'express';
 import { createLimiter } from './rate-limit.js';
+import { sendVerificationCode } from './mail.js';
 import { db, nowISO, notify } from './db.js';
 import { config, schoolForEmail, schoolById } from './config.js';
 import {
@@ -19,7 +20,7 @@ authRouter.get('/config', (req, res) => {
 });
 
 // 发送验证码：新邮箱也允许（验证通过自动注册）
-authRouter.post('/auth/send-code', sendCodeLimiter, (req, res) => {
+authRouter.post('/auth/send-code', sendCodeLimiter, async (req, res) => {
   const { email } = req.body || {};
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: '邮箱格式不正确' });
@@ -41,12 +42,14 @@ authRouter.post('/auth/send-code', sendCodeLimiter, (req, res) => {
   db.prepare('INSERT INTO email_codes (email, code, expires_at, created_at) VALUES (?, ?, ?, ?)')
     .run(email.toLowerCase(), code, expires, nowISO());
 
-  if (config.devEmail) {
-    console.log(`[email-code] ${email} -> ${code}`);
-    return res.json({ ok: true, devCode: code, note: '开发模式：验证码已打印在服务端日志' });
+  // 始终走真实 SMTP 发信；发不出去就明确报错，不静默成功
+  try {
+    await sendVerificationCode(email, code);
+  } catch (e) {
+    console.error('[email-code] 发送失败', e.message);
+    return res.status(502).json({ error: '验证码邮件发送失败，请稍后再试' });
   }
-  // 生产环境这里应接 SMTP 发信；现在先用占位返回
-  res.json({ ok: true });
+  res.json({ ok: true, note: '验证码已发送，请查收邮件' });
 });
 
 // 验证码登录：验证通过即登录（新邮箱自动注册）

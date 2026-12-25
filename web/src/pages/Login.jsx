@@ -25,7 +25,7 @@ export default function Login() {
     setBusy(true);
     try {
       const d = await post('/auth/send-code', { email: email.trim() });
-      setInfo(d.devCode ? `开发模式：验证码 ${d.devCode}` : '验证码已发送到邮箱');
+      setInfo('验证码已发送到邮箱，请查收');
       setCooldown(60);
     } catch (e) { setErr(e.message); }
     finally { setBusy(false); }

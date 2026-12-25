@@ -1,3 +1,4 @@
+import './env.js';
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -8,6 +9,7 @@ import { ordersRouter } from './routes-orders.js';
 import { messagesRouter } from './routes-messages.js';
 import { complaintsRouter, adminRouter } from './routes-admin.js';
 import { notificationsRouter } from './routes-notifications.js';
+import { verifyMailer } from './mail.js';
 
 const app = express();
 app.use(express.json());
@@ -54,6 +56,8 @@ function seed() {
   }
 }
 seed();
+
+verifyMailer();
 
 const port = Number(process.env.PORT || 8787);
 app.listen(port, () => {

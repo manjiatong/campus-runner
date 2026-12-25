@@ -20,7 +20,7 @@ npx vite --config web/vite.config.js   # 前端 :5173，已代理 /api
 ```
 
 首次启动会创建一个管理员账号（`admin@school.edu.cn`，学校取 `config.json` 第一个）。
-**登录方式统一为邮箱验证码**，开发模式下验证码会打印在服务端日志里，不会真发邮件。
+**登录方式统一为邮箱验证码**，验证码通过 SMTP 真实发信到邮箱（见下文「邮件」）。
 
 ## 配置
 
@@ -33,7 +33,7 @@ npx vite --config web/vite.config.js   # 前端 :5173，已代理 /api
     { "id": "demo1", "name": "示例大学（东区）", "emailDomains": ["edu.cn"] },
     { "id": "demo2", "name": "示例大学（西区）", "emailDomains": ["edu.hk"] }
   ],
-  "devEmail": true,
+  "smtp": { "host": "smtp.qq.com", "port": 465, "secure": true, "user": "noreply@xx.edu.cn", "from": "校园跑腿 <noreply@xx.edu.cn>" },
   "codeTTLMinutes": 10,
   "codeCooldownSeconds": 60,
   "autoConfirmHours": 24
@@ -41,8 +41,19 @@ npx vite --config web/vite.config.js   # 前端 :5173，已代理 /api
 ```
 
 - `schools`：每所学校一个 id + 名称 + 邮箱域名；**邮箱域名决定学校**（一个学校一个圈子）。
-- `devEmail`：`true` 时验证码打印到日志并在接口返回 `devCode`（仅开发用，上线设为 `false` 并接 SMTP）。
+- `smtp`：真实发信配置；密码**不写这里**，放环境变量 `SMTP_PASS`（见下文）。
 - 学校隔离：所有查询按 `school_id` 过滤，跨校访问返回 403。
+
+## 邮件（SMTP）
+
+验证码通过 nodemailer 走 SMTP 发出。非机密配置在 `config.json` 的 `smtp` 字段，密码只从环境变量读：
+
+1. 复制 `.env.example` 为 `.env`，填 `SMTP_PASS=你的密码`（QQ/163 邮箱是「授权码」，不是登录密码）。`.env` 已被 `.gitignore` 忽略，不会提交。
+2. 在 `config.json` 填 `smtp.host / port / user / from`（465 端口 `secure: true`，587 端口 `secure: false` 走 STARTTLS）。
+3. `npm start`，看启动日志：`[mail] SMTP 连接正常` 即配好；`[mail] SMTP 连接失败` 会写明原因。
+
+**未配置 SMTP 时，发验证码接口会明确返回 502「验证码邮件发送失败」，不会静默成功**，也不会把验证码打到日志里。
+本地联调如果不想连真实邮箱，可临时用 `SMTP_TRANSPORT=json npm start`：邮件内容写到 `data/mail/*.eml`（仅非生产环境生效）。
 
 ## 功能（v0.2）
 
@@ -82,6 +93,5 @@ campus-runner/
 
 ## 尚未做
 
-- SMTP 真实发信（目前 devEmail 打印验证码）
 - 图片凭证
 - PWA / 多校运营后台

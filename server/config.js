@@ -14,8 +14,15 @@ const defaults = {
     { id: 'demo1', name: '示例大学（东区）', emailDomains: ['edu.cn'] },
     { id: 'demo2', name: '示例大学（西区）', emailDomains: ['edu.hk'] },
   ],
-  // 开发环境：不真发邮件，验证码直接打到服务端日志（也可返回给前端便于测试）
-  devEmail: true,
+  // 发信：SMTP 服务器配置（非机密）。密码放环境变量 SMTP_PASS，不进仓库。
+  // host/from 留空 = 未配置，验证码发不出去（启动时会警告）。
+  smtp: {
+    host: '',
+    port: 587,
+    secure: false,
+    user: '',
+    from: '',
+  },
   // 验证码有效期（分钟）
   codeTTLMinutes: 10,
   // 验证码重发冷却（秒）
