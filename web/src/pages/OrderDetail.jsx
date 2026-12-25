@@ -66,7 +66,7 @@ export default function OrderDetail() {
   const role = order.myRole;
   const s = order.status;
   const isParty = order.isParty;
-  const ended = ['confirmed', 'cancelled'].includes(s);
+  const ended = ['confirmed', 'cancelled', 'disputed'].includes(s);
 
   return (
     <div className="page">
@@ -108,6 +108,7 @@ export default function OrderDetail() {
       )}
       {s === 'confirmed' && <div className="notice success">订单已完成</div>}
       {s === 'cancelled' && <div className="notice muted">订单已取消</div>}
+      {s === 'disputed' && <div className="notice warn">订单有争议，等待管理员裁定</div>}
 
       {role === 'creator' && ['open', 'accepted'].includes(s) && (
         <button className="btn ghost block" disabled={busy} onClick={() => act('cancel')}>取消订单</button>

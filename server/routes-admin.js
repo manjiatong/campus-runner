@@ -17,14 +17,18 @@ complaintsRouter.post('/', requireUser, (req, res) => {
   const isCreator = o.creator_id === req.user.id;
   const isRunner = o.runner_id === req.user.id;
   if (!isCreator && !isRunner) return res.status(403).json({ error: '只有订单当事人可以投诉' });
+  if (o.status === 'disputed') {
+    const dup = db.prepare(`SELECT id FROM complaints WHERE order_id = ? AND reporter_id = ? AND status = 'open'`).get(o.id, req.user.id);
+    return res.status(409).json({ error: dup ? '你已对该订单发起过投诉，等待处理' : '订单已进入争议，等待管理员处理' });
+  }
   if (['confirmed', 'cancelled'].includes(o.status)) return res.status(409).json({ error: '订单已结束，不能投诉' });
   if (!o.runner_id) return res.status(409).json({ error: '还没人接单，无法投诉' });
   const target = isCreator ? o.runner_id : o.creator_id;
   if (!reason || !String(reason).trim()) return res.status(400).json({ error: '请填写投诉原因' });
-  const dup = db.prepare(`SELECT id FROM complaints WHERE order_id = ? AND reporter_id = ? AND status = 'open'`).get(o.id, req.user.id);
-  if (dup) return res.status(409).json({ error: '你已对该订单发起过投诉，等待处理' });
   db.prepare('INSERT INTO complaints (order_id, reporter_id, target_id, reason, status, created_at) VALUES (?, ?, ?, ?, ?, ?)')
     .run(o.id, req.user.id, target, String(reason).slice(0, 500), 'open', nowISO());
+  // 进入争议：订单锁定，不能再送达/确认/取消，等管理员裁决
+  db.prepare(`UPDATE orders SET status = 'disputed' WHERE id = ?`).run(o.id);
   res.json({ ok: true });
 });
 

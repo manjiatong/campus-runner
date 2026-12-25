@@ -99,6 +99,7 @@ label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 10p
 .notice { border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 12px; }
 .notice.success { background: rgba(46,204,113,.15); color: #8fe6b0; }
 .notice.muted { background: var(--card); color: var(--muted); }
+.notice.warn { background: rgba(245,165,36,.15); color: #f7c873; }
 
 .section-title { font-size: 14px; color: var(--muted); margin: 18px 4px 8px; font-weight: 600; }
 .chat { background: var(--card); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
