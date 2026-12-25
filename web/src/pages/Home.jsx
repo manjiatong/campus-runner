@@ -55,7 +55,7 @@ export default function Home() {
           <Link key={o.id} to={`/orders/${o.id}`} className="card order-card">
             <div className="order-row">
               <span className="tag pickup">代取</span>
-              <span className="status">{o.statusLabel}</span>
+              <span className={o.status === 'disputed' ? 'status warn' : o.status === 'confirmed' ? 'status ok' : 'status'}>{o.statusLabel}</span>
             </div>
             <div className="order-title">{o.title}</div>
             <div className="muted small">{o.pickup} → {o.addrPublic}</div>
