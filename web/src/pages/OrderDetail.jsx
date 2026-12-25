@@ -68,6 +68,13 @@ export default function OrderDetail() {
       {s === 'open' && role !== 'creator' && (
         <button className="btn primary block" disabled={busy} onClick={() => act('accept')}>接单</button>
       )}
+      {s === 'accepted' && role === 'runner' && (
+        <button className="btn primary block" disabled={busy} onClick={() => act('deliver')}>我已送达</button>
+      )}
+      {s === 'delivered' && role === 'creator' && (
+        <button className="btn primary block" disabled={busy} onClick={() => act('confirm')}>确认收到</button>
+      )}
+      {s === 'confirmed' && <div className="notice success">订单已完成</div>}
       {s === 'cancelled' && <div className="notice muted">订单已取消</div>}
 
       {role === 'creator' && ['open', 'accepted'].includes(s) && (

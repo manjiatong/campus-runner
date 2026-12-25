@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
 import { config, paths } from './config.js';
-import { db, nowISO } from './db.js';
+import { db, runAutomations, nowISO } from './db.js';
 import { authRouter } from './routes-auth.js';
 import { ordersRouter } from './routes-orders.js';
 
@@ -11,6 +11,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 app.use((req, res, next) => {
+  try { runAutomations(); } catch (e) { console.error('automation error', e); }
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
   next();

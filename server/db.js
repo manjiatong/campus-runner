@@ -87,3 +87,19 @@ export function notify(userId, title, body, link) {
   db.prepare('INSERT INTO notifications (user_id, title, body, link, created_at) VALUES (?, ?, ?, ?, ?)')
     .run(userId, title, body, link || null, nowISO());
 }
+
+// 送达后超时自动确认（保护跑腿）；每个请求前跑一遍即可，不需要常驻定时器
+export function runAutomations() {
+  const now = nowISO();
+  const rows = db.prepare(`SELECT * FROM orders WHERE status = 'delivered' AND delivered_at IS NOT NULL`).all();
+  const autoHours = Number(process.env.AUTO_CONFIRM_HOURS || 24);
+  for (const o of rows) {
+    const dead = new Date(new Date(o.delivered_at).getTime() + autoHours * 3600000).toISOString();
+    if (dead <= now) {
+      db.prepare(`UPDATE orders SET status = 'confirmed', confirmed_at = ? WHERE id = ?`).run(now, o.id);
+      db.prepare('UPDATE users SET completed_count = completed_count + 1 WHERE id IN (?, ?)').run(o.creator_id, o.runner_id || 0);
+      notify(o.creator_id, '订单已自动确认', `订单 #${o.id} 超时未确认，已自动完成`, `/orders/${o.id}`);
+      if (o.runner_id) notify(o.runner_id, '订单已自动确认', `订单 #${o.id} 已自动完成`, `/orders/${o.id}`);
+    }
+  }
+}

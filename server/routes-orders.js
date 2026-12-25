@@ -7,6 +7,8 @@ export const ordersRouter = express.Router();
 const STATUS_LABEL = {
   open: '待接单',
   accepted: '已接单',
+  delivered: '已送达',
+  confirmed: '已完成',
   cancelled: '已取消',
 };
 
@@ -109,6 +111,29 @@ ordersRouter.post('/:id/accept', requireUser, (req, res) => {
     .run(req.user.id, nowISO(), o.id);
   if (r.changes === 0) return res.status(409).json({ error: '手慢了，已被接单' });
   notify(o.creator_id, '订单已被接单', `${req.user.name} 接下了你的「${o.title}」`, `/orders/${o.id}`);
+  res.json({ ok: true });
+});
+
+// 我已送达：只有接单人
+ordersRouter.post('/:id/deliver', requireUser, (req, res) => {
+  const o = getOrder(req.params.id);
+  if (!o) return res.status(404).json({ error: '订单不存在' });
+  if (o.runner_id !== req.user.id) return res.status(403).json({ error: '只有接单人可以标记送达' });
+  if (o.status !== 'accepted') return res.status(409).json({ error: '订单状态不对' });
+  db.prepare(`UPDATE orders SET status = 'delivered', delivered_at = ? WHERE id = ?`).run(nowISO(), o.id);
+  notify(o.creator_id, '订单已送达', `「${o.title}」已送达，请确认收货`, `/orders/${o.id}`);
+  res.json({ ok: true });
+});
+
+// 确认收到：单方确认即可（发单人）
+ordersRouter.post('/:id/confirm', requireUser, (req, res) => {
+  const o = getOrder(req.params.id);
+  if (!o) return res.status(404).json({ error: '订单不存在' });
+  if (o.creator_id !== req.user.id) return res.status(403).json({ error: '只有发单人可以确认收货' });
+  if (o.status !== 'delivered') return res.status(409).json({ error: '当前状态不能确认' });
+  db.prepare(`UPDATE orders SET status = 'confirmed', confirmed_at = ? WHERE id = ?`).run(nowISO(), o.id);
+  db.prepare('UPDATE users SET completed_count = completed_count + 1 WHERE id IN (?, ?)').run(o.creator_id, o.runner_id || 0);
+  if (o.runner_id) notify(o.runner_id, '订单已完成', `「${o.title}」已被确认收货`, `/orders/${o.id}`);
   res.json({ ok: true });
 });
 
