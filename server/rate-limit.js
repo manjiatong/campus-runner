@@ -4,7 +4,8 @@ export function createLimiter({ windowMs, max }) {
   const hits = new Map(); // ip -> { start, count }
 
   return (req, res, next) => {
-    const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket.remoteAddress || 'unknown';
+    // 直接取连接地址，不信任可伪造的 X-Forwarded-For
+    const ip = req.socket.remoteAddress || 'unknown';
     const now = Date.now();
     let entry = hits.get(ip);
     if (!entry || now - entry.start > windowMs) {
