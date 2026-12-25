@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { get } from '../api.js';
 import { useApp } from '../App.jsx';
 
@@ -11,7 +11,9 @@ const TABS = [
 
 export default function Home() {
   const { appName, school } = useApp();
-  const [tab, setTab] = useState('open');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const tab = TABS.some((t) => t.key === tabParam) ? tabParam : 'open';
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -36,7 +38,7 @@ export default function Home() {
 
       <div className="segmented">
         {TABS.map((t) => (
-          <button key={t.key} className={tab === t.key ? 'seg active' : 'seg'} onClick={() => setTab(t.key)}>
+          <button key={t.key} className={tab === t.key ? 'seg active' : 'seg'} onClick={() => setSearchParams(t.key === 'open' ? {} : { tab: t.key })}>
             {t.label}
           </button>
         ))}

@@ -31,6 +31,8 @@ export default function My() {
         </div>
       </div>
 
+      <Link to="/?tab=created" className="btn ghost block">我发的</Link>
+      <Link to="/?tab=accepted" className="btn ghost block">我接的</Link>
       {user.isAdmin && <Link to="/admin" className="btn ghost block">管理后台</Link>}
       <button className="btn ghost block" disabled={busy} onClick={logout}>退出登录</button>
     </div>
