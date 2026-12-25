@@ -8,6 +8,7 @@ const STATUS_LABEL = {
   open: '待接单',
   accepted: '已接单',
   delivered: '已送达',
+  disputed: '争议中',
   confirmed: '已完成',
   cancelled: '已取消',
 };

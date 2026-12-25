@@ -1,7 +1,7 @@
 // 数据库：Node 24 自带 node:sqlite，零外部依赖。
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { paths } from './config.js';
+import { config, paths } from './config.js';
 
 fs.mkdirSync(paths.dataDir, { recursive: true });
 
@@ -109,14 +109,22 @@ export function notify(userId, title, body, link) {
     .run(userId, title, body, link || null, nowISO());
 }
 
-// 送达后超时自动确认（保护跑腿）；每个请求前跑一遍即可，不需要常驻定时器
+// 送达后超时自动确认（保护跑腿）；送达后超时无人确认进争议；每个请求前跑一遍即可
 export function runAutomations() {
   const now = nowISO();
+  const autoHours = Number(process.env.AUTO_CONFIRM_HOURS ?? config.autoConfirmHours ?? 24);
+  const disputeHours = Number(process.env.DISPUTE_HOURS ?? config.disputeHours ?? 48);
   const rows = db.prepare(`SELECT * FROM orders WHERE status = 'delivered' AND delivered_at IS NOT NULL`).all();
-  const autoHours = Number(process.env.AUTO_CONFIRM_HOURS || 24);
   for (const o of rows) {
-    const dead = new Date(new Date(o.delivered_at).getTime() + autoHours * 3600000).toISOString();
-    if (dead <= now) {
+    const age = new Date(now).getTime() - new Date(o.delivered_at).getTime();
+    // 超过 disputeHours 仍没人确认 → 进入争议，由管理员介入
+    if (disputeHours > 0 && age >= disputeHours * 3600000) {
+      db.prepare(`UPDATE orders SET status = 'disputed' WHERE id = ?`).run(o.id);
+      notify(o.creator_id, '订单进入争议', `订单 #${o.id} 送达后超时未确认，已进入争议`, `/orders/${o.id}`);
+      if (o.runner_id) notify(o.runner_id, '订单进入争议', `订单 #${o.id} 送达后超时未确认，已进入争议`, `/orders/${o.id}`);
+      continue;
+    }
+    if (autoHours > 0 && age >= autoHours * 3600000) {
       db.prepare(`UPDATE orders SET status = 'confirmed', confirmed_at = ? WHERE id = ?`).run(now, o.id);
       db.prepare('UPDATE users SET completed_count = completed_count + 1 WHERE id IN (?, ?)').run(o.creator_id, o.runner_id || 0);
       notify(o.creator_id, '订单已自动确认', `订单 #${o.id} 超时未确认，已自动完成`, `/orders/${o.id}`);
