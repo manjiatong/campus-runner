@@ -1,4 +1,5 @@
 import express from 'express';
+import { createLimiter } from './rate-limit.js';
 import { db, nowISO, notify } from './db.js';
 import { config, schoolForEmail, schoolById } from './config.js';
 import {
@@ -8,13 +9,17 @@ import {
 
 export const authRouter = express.Router();
 
+// 防刷：同一 IP 每分钟最多 5 次发验证码、10 次登录尝试
+const sendCodeLimiter = createLimiter({ windowMs: 60 * 1000, max: 5 });
+const loginLimiter = createLimiter({ windowMs: 60 * 1000, max: 10 });
+
 // 前端拿基础信息（应用名）
 authRouter.get('/config', (req, res) => {
   res.json({ appName: config.appName });
 });
 
 // 发送验证码：新邮箱也允许（验证通过自动注册）
-authRouter.post('/auth/send-code', (req, res) => {
+authRouter.post('/auth/send-code', sendCodeLimiter, (req, res) => {
   const { email } = req.body || {};
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: '邮箱格式不正确' });
@@ -45,7 +50,7 @@ authRouter.post('/auth/send-code', (req, res) => {
 });
 
 // 验证码登录：验证通过即登录（新邮箱自动注册）
-authRouter.post('/auth/login', (req, res) => {
+authRouter.post('/auth/login', loginLimiter, (req, res) => {
   const { email, code, name } = req.body || {};
   if (!email || !code) return res.status(400).json({ error: '请填写邮箱和验证码' });
   const lower = email.toLowerCase();
