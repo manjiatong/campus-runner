@@ -6,6 +6,7 @@ import { db, runAutomations, nowISO } from './db.js';
 import { authRouter } from './routes-auth.js';
 import { ordersRouter } from './routes-orders.js';
 import { messagesRouter } from './routes-messages.js';
+import { complaintsRouter, adminRouter } from './routes-admin.js';
 import { notificationsRouter } from './routes-notifications.js';
 
 const app = express();
@@ -24,7 +25,9 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api', authRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/messages', messagesRouter);
+app.use('/api/complaints', complaintsRouter);
 app.use('/api/notifications', notificationsRouter);
+app.use('/api/admin', adminRouter);
 
 if (fs.existsSync(paths.webDist)) {
   app.use(express.static(paths.webDist));

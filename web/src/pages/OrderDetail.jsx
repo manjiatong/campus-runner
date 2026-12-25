@@ -14,6 +14,8 @@ export default function OrderDetail() {
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showComplaint, setShowComplaint] = useState(false);
+  const [complaintReason, setComplaintReason] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -34,6 +36,7 @@ export default function OrderDetail() {
     } catch (e) { setErr(e.message); }
     finally { setBusy(false); }
   }
+
   async function sendMessage(e) {
     e.preventDefault();
     if (!msg.trim()) return;
@@ -46,6 +49,17 @@ export default function OrderDetail() {
     finally { setBusy(false); }
   }
 
+  async function submitComplaint() {
+    if (!complaintReason.trim()) return;
+    setBusy(true);
+    try {
+      await post('/complaints', { orderId: Number(id), reason: complaintReason });
+      setShowComplaint(false);
+      setComplaintReason('');
+      await load();
+    } catch (e2) { setErr(e2.message); }
+    finally { setBusy(false); }
+  }
 
   if (!order) return <div className="page center muted">{err || '加载中…'}</div>;
 
@@ -97,6 +111,19 @@ export default function OrderDetail() {
 
       {role === 'creator' && ['open', 'accepted'].includes(s) && (
         <button className="btn ghost block" disabled={busy} onClick={() => act('cancel')}>取消订单</button>
+      )}
+
+      {isParty && !ended && order.runnerId && !showComplaint && (
+        <button className="btn ghost block" onClick={() => setShowComplaint(true)}>投诉</button>
+      )}
+      {showComplaint && (
+        <div className="card">
+          <label>投诉原因<textarea rows={2} value={complaintReason} onChange={(e) => setComplaintReason(e.target.value)} placeholder="一句话说明问题" /></label>
+          <div className="row">
+            <button className="btn primary sm" disabled={busy} onClick={submitComplaint}>提交投诉</button>
+            <button className="btn ghost sm" onClick={() => setShowComplaint(false)}>取消</button>
+          </div>
+        </div>
       )}
 
       {isParty && (
