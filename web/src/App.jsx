@@ -5,6 +5,7 @@ import Login from './pages/Login.jsx';
 import Home from './pages/Home.jsx';
 import CreateOrder from './pages/CreateOrder.jsx';
 import OrderDetail from './pages/OrderDetail.jsx';
+import Notifications from './pages/Notifications.jsx';
 import TabBar from './components/TabBar.jsx';
 
 const AppCtx = createContext(null);
@@ -26,6 +27,7 @@ function Shell() {
           <Route path="/create" element={<CreateOrder />} />
           <Route path="/orders/:id" element={<OrderDetail />} />
           <Route path="/me" element={<div className="page center muted">我的</div>} />
+          <Route path="/notifications" element={<Notifications />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
