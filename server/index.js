@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { config, paths } from './config.js';
 import { db, nowISO } from './db.js';
 import { authRouter } from './routes-auth.js';
+import { ordersRouter } from './routes-orders.js';
 
 const app = express();
 app.use(express.json());
@@ -18,6 +19,7 @@ app.use((req, res, next) => {
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 app.use('/api', authRouter);
+app.use('/api/orders', ordersRouter);
 
 if (fs.existsSync(paths.webDist)) {
   app.use(express.static(paths.webDist));

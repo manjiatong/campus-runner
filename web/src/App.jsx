@@ -2,6 +2,10 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { get } from './api.js';
 import Login from './pages/Login.jsx';
+import Home from './pages/Home.jsx';
+import CreateOrder from './pages/CreateOrder.jsx';
+import OrderDetail from './pages/OrderDetail.jsx';
+import TabBar from './components/TabBar.jsx';
 
 const AppCtx = createContext(null);
 export const useApp = () => useContext(AppCtx);
@@ -14,14 +18,19 @@ function Shell() {
   if (!user && !isLogin) return <Navigate to="/login" replace />;
   if (user && isLogin) return <Navigate to="/" replace />;
   return (
-    <main className={isLogin ? '' : 'with-tab'}>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/" element={<div className="page center muted">大厅</div>} />
-        <Route path="/me" element={<div className="page center muted">我的</div>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </main>
+    <>
+      <main className={isLogin ? '' : 'with-tab'}>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/create" element={<CreateOrder />} />
+          <Route path="/orders/:id" element={<OrderDetail />} />
+          <Route path="/me" element={<div className="page center muted">我的</div>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      {!isLogin && <TabBar />}
+    </>
   );
 }
 

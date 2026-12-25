@@ -39,6 +39,26 @@ export function initSchema() {
       created_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS orders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      school_id TEXT NOT NULL,
+      creator_id INTEGER NOT NULL,
+      runner_id INTEGER,
+      title TEXT NOT NULL,          -- 订单内容
+      detail TEXT NOT NULL,         -- 订单信息（取件时怎么认）
+      pickup TEXT NOT NULL,         -- 取货地点
+      addr_public TEXT NOT NULL,    -- 送货地址（对外）
+      addr_private TEXT NOT NULL,   -- 详细地址（仅接单人可见）
+      fee REAL NOT NULL,
+      contact TEXT,                 -- 联系方式（选填，接单后可见）
+      status TEXT NOT NULL DEFAULT 'open',
+      created_at TEXT NOT NULL,
+      accepted_at TEXT,
+      delivered_at TEXT,
+      confirmed_at TEXT,
+      cancelled_at TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS notifications (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id INTEGER NOT NULL,
@@ -49,6 +69,9 @@ export function initSchema() {
       created_at TEXT NOT NULL
     );
 
+    CREATE INDEX IF NOT EXISTS idx_orders_school ON orders(school_id, status);
+    CREATE INDEX IF NOT EXISTS idx_orders_creator ON orders(creator_id);
+    CREATE INDEX IF NOT EXISTS idx_orders_runner ON orders(runner_id);
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, read_at);
     CREATE INDEX IF NOT EXISTS idx_codes_email ON email_codes(email);
   `);
