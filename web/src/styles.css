@@ -31,13 +31,17 @@ a { color: var(--primary); text-decoration: none; }
 .small { font-size: 13px; }
 .center-text { text-align: center; }
 
+/* 图标规范：24×24 基准、1.8 线宽、圆端点、颜色跟随 currentColor */
+.ic { width: 24px; height: 24px; flex-shrink: 0; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .brand { font-size: 20px; font-weight: 700; letter-spacing: .5px; }
 .back { background: none; border: none; color: var(--text); font-size: 20px; padding: 0 6px 0 0; cursor: pointer; }
 
 .auth-card { background: var(--card); border-radius: 20px; padding: 28px 22px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .auth-card h1 { font-size: 22px; margin: 8px 0 4px; text-align: center; }
-.logo { font-size: 44px; text-align: center; }
+.logo { display: flex; justify-content: center; }
+.logo .ic { width: 44px; height: 44px; }
 .auth-card form { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
 .code-row { display: flex; gap: 8px; align-items: center; }
 .code-row input { flex: 1; }
@@ -124,6 +128,12 @@ label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 10p
   background: rgba(20, 23, 30, .96); backdrop-filter: blur(10px);
   border-top: 1px solid var(--line); padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
 }
-.tabbar a { color: var(--muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 10px; }
+.tabbar a {
+  color: var(--muted); font-size: 11px; display: flex; flex-direction: column; align-items: center;
+  gap: 2px; padding: 4px 10px; border-radius: 10px;
+  transition: background .15s, color .15s;
+}
+.tabbar a:hover { background: rgba(79,124,255,.10); }
 .tabbar a.active { color: var(--primary); }
-.tabbar .ic { font-size: 20px; }
+.tabbar a.active:hover { background: rgba(79,124,255,.14); }
+.tabbar .ic { width: 24px; height: 24px; }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { post } from '../api.js';
 import { useApp } from '../App.jsx';
+import { TruckIcon } from '../components/icons.jsx';
 
 export default function Login() {
   const { appName, refreshMe } = useApp();
@@ -45,7 +46,7 @@ export default function Login() {
   return (
     <div className="page center">
       <div className="auth-card">
-        <div className="logo">🛵</div>
+        <div className="logo"><TruckIcon size={44} /></div>
         <h1>{appName}</h1>
         <p className="muted small center-text">用学校邮箱登录，进入你的学校</p>
         <form onSubmit={submit}>
