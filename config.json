@@ -2,7 +2,8 @@
   "appName": "校园跑腿",
   "schools": [
     { "id": "demo1", "name": "示例大学（东区）", "emailDomains": ["edu.cn"] },
-    { "id": "demo2", "name": "示例大学（西区）", "emailDomains": ["edu.hk"] }
+    { "id": "demo2", "name": "示例大学（西区）", "emailDomains": ["edu.hk"] },
+    { "id": "hku", "name": "香港大学", "emailDomains": ["connect.hku.hk"] }
   ],
   "smtp": {
     "host": "",

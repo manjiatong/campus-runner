@@ -13,6 +13,7 @@ const defaults = {
   schools: [
     { id: 'demo1', name: '示例大学（东区）', emailDomains: ['edu.cn'] },
     { id: 'demo2', name: '示例大学（西区）', emailDomains: ['edu.hk'] },
+    { id: 'hku', name: '香港大学', emailDomains: ['connect.hku.hk'] },
   ],
   // 发信：SMTP 服务器配置（非机密）。密码放环境变量 SMTP_PASS，不进仓库。
   // host/from 留空 = 未配置，验证码发不出去（启动时会警告）。
